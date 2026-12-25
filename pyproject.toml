@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "oykey"
+version = "0.5.1"
+description = "Fixes words typed in the wrong keyboard layout on Windows (English / Ukrainian)"
+readme = "README.md"
+license = "MIT AND CC-BY-SA-4.0"
+license-files = ["LICENSE", "oykey/data/words/NOTICE.md"]
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["oykey*"]
+
+[tool.setuptools.package-data]
+oykey = ["data/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,3 @@
+- `selftest.py` — перевірка на справжній Windows (`browserlab.py` — її сторінка для браузера)
+- `make_icons.py` — малює значки
+- `make_words.py` — оновлює словники
