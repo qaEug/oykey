@@ -1,4 +1,4 @@
-# oykey
+<h1><img src="docs/header-en.png" alt="oykey"></h1>
 
 Fixes words typed in the wrong keyboard layout on Windows: `ghbdsn` → `привіт`, `руддщ` → `hello`.
 English and Ukrainian. [Українською](README.uk.md)
@@ -9,7 +9,7 @@ English and Ukrainian. [Українською](README.uk.md)
 
 1. Install [Python](https://www.python.org/downloads/) 3.11 or newer. No other packages are needed.
 2. Download this repository (**Code → Download ZIP**) and unpack it.
-3. Double-click `start.pyw`. An icon with the current language appears near the clock.
+3. Double-click `start.pyw`. An icon appears near the clock: "Ї" for Ukrainian, "Y" for English, two bars when paused.
 
 Both layouts, English and Ukrainian, must be added in Windows. The menu is in Ukrainian for now.
 
@@ -48,3 +48,5 @@ code in `oykey/app.py` and `oykey/platforms/windows.py`.
 ## License
 
 Code: [MIT](LICENSE). Word lists: [CC BY-SA 4.0](oykey/data/words/NOTICE.md).
+
+Header fonts: [Kyiv Region Type](https://rentafont.com/fonts/kyiv-region-type) by Dmytro Rastvortsev and White Studio Design, [Fixel](https://github.com/MacPaw/Fixel) by MacPaw and AlfaBravo.

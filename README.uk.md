@@ -1,4 +1,4 @@
-# oykey
+<h1><img src="docs/header-uk.png" alt="oykey"></h1>
 
 Виправляє слова, набрані не в тій розкладці, у Windows: `ghbdsn` → `привіт`, `руддщ` → `hello`.
 Англійська та українська. [In English](README.md)
@@ -9,7 +9,7 @@
 
 1. Встановіть [Python](https://www.python.org/downloads/) 3.11 або новіший. Інших пакетів не треба.
 2. Завантажте цей репозиторій (**Code → Download ZIP**) і розпакуйте.
-3. Двічі клацніть `start.pyw`. Біля годинника з'явиться значок із поточною мовою.
+3. Двічі клацніть `start.pyw`. Біля годинника з'явиться значок: «Ї» — українська, «Y» — англійська, дві риски — пауза.
 
 У Windows мають бути додані обидві розкладки, англійська та українська.
 
@@ -49,3 +49,5 @@
 ## Ліцензія
 
 Код: [MIT](LICENSE). Списки слів: [CC BY-SA 4.0](oykey/data/words/NOTICE.md).
+
+Шрифти шапки: [Kyiv Region Type](https://rentafont.com/fonts/kyiv-region-type) — Дмитро Растворцев і White Studio Design, [Fixel](https://github.com/MacPaw/Fixel) — MacPaw та AlfaBravo.
