@@ -7,12 +7,13 @@ from ctypes import wintypes as W
 
 from .. import __version__, settings
 from ..core.layouts import DATA
+from . import autostart
 from . import winapi as api
 
 WM_TRAY, WM_DESTROY, WM_CLOSE, WM_TIMER = 0x8010, 0x0002, 0x0010, 0x0113
 WM_RBUTTONUP, WM_LBUTTONUP = 0x0205, 0x0202
 ADD, MODIFY, DELETE = 0, 1, 2
-ID_TOGGLE, ID_EXIT, ID_AUTO = 1, 2, 3
+ID_TOGGLE, ID_EXIT, ID_AUTO, ID_BOOT = 1, 2, 3, 4
 NAMES = {"en": "англійська", "uk": "українська"}
 
 
@@ -55,6 +56,8 @@ class Tray:
         api.AppendMenu(menu, 0x800, 0, None)
         api.AppendMenu(menu, 0x8 if self.p.enabled else 0, ID_TOGGLE, "Увімкнено\tShift Shift")
         api.AppendMenu(menu, 0x8 if self.p.auto else 0, ID_AUTO, "Виправляти автоматично")
+        boot = autostart.is_enabled()
+        api.AppendMenu(menu, 0x8 if boot else 0, ID_BOOT, "Запускати разом із Windows")
         api.AppendMenu(menu, 0x800, 0, None)
         api.AppendMenu(menu, 0, ID_EXIT, "Вийти")
         api.GetCursorPos(C.byref(pos))
@@ -69,6 +72,8 @@ class Tray:
                 settings.save(auto=self.p.auto)
             except OSError as e:                # перемикач спрацює, просто не запам'ятається
                 self.p._report(e)
+        elif choice == ID_BOOT:
+            autostart.set_enabled(not boot)
         elif choice == ID_EXIT:
             api.DestroyWindow(self.hwnd)
 

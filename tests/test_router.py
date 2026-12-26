@@ -143,3 +143,39 @@ def test_word_with_altgr_letter_is_left_alone():
     hand.word("привіт")
     hand.tap("Space")
     assert hand.text == "ghbdsn привіт "
+
+
+def chat_hand(auto=True):
+    return Hand(Router(build_engine(auto=auto)))
+
+
+@pytest.mark.parametrize("phrase", ["привіт", "я не знаю", "привіт друже", "добре дякую"])
+def test_enter_in_a_chat_fixes_the_last_word_first(phrase):
+    hand = chat_hand()
+    words = phrase.split()
+    for i, w in enumerate(words):
+        if i:
+            hand.tap("Space")
+        hand.word(w)
+    hand.press("Enter", True, chat=True)
+    assert hand.text == phrase                     # без зайвого пробілу в кінці
+    assert hand.shift2() is None                   # повідомлення пішло: виправляти вже нічого
+
+
+@pytest.mark.parametrize("kw", [{"chat": False}, {"chat": True, "shift": True}, {"chat": True, "command": True}])
+def test_enter_elsewhere_is_left_alone(kw):
+    """У браузері Enter може завершувати пароль, а Shift+Enter і Ctrl+Enter мають власне значення."""
+    hand = chat_hand()
+    hand.word("привіт")
+    assert hand.press("Enter", True, **kw) == (False, None)
+    assert hand.text == "ghbdsn"
+
+
+def test_enter_after_a_good_word_or_in_manual_mode_passes():
+    hand = chat_hand()
+    for k in load_layout("en").keys_for("hello"):
+        hand.tap(k.code)
+    assert hand.press("Enter", True, chat=True) == (False, None)
+    hand = chat_hand(auto=False)
+    hand.word("привіт")
+    assert hand.press("Enter", True, chat=True) == (False, None)

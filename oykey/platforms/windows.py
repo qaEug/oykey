@@ -62,6 +62,11 @@ SILENT = {
     "anydesk.exe", "teamviewer.exe", "parsecd.exe", "wfica32.exe", "rustdesk.exe",
 }
 
+# Тут слово виправляється ще й перед Enter. Тільки тут: у браузері Enter часто завершує пароль,
+# а поля пароля там не впізнати, і «виправлений» пароль не дав би увійти.
+CHATS = {"telegram.exe", "ayugram.exe", "signal.exe", "viber.exe", "discord.exe", "slack.exe", "ms-teams.exe",
+         "whatsapp.exe", "whatsapp.root.exe", "notepad.exe"}
+
 # Тут діє спосіб BROWSER, а не USUAL.
 BROWSERS = {"chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe"}
 
@@ -74,12 +79,13 @@ SCAN |= {0x10 + i: f"Key{c}" for i, c in enumerate("QWERTYUIOP")}
 SCAN |= {0x1E + i: f"Key{c}" for i, c in enumerate("ASDFGHJKL")}
 SCAN |= {0x2C + i: f"Key{c}" for i, c in enumerate("ZXCVBNM")}
 SCAN_OF = {code: scan for scan, code in SCAN.items()} | {"Space": 0x39}
-VK = {0x08: "Backspace", 0x20: "Space", 0xA0: "ShiftLeft", 0xA1: "ShiftRight", 0x14: "CapsLock",
+VK = {0x08: "Backspace", 0x0D: "Enter", 0x20: "Space", 0xA0: "ShiftLeft", 0xA1: "ShiftRight", 0x14: "CapsLock",
       0x90: "NumLock", 0xA2: "ControlLeft", 0xA3: "ControlRight", 0xA4: "AltLeft", 0xA5: "AltRight",
       0x5B: "MetaLeft", 0x5C: "MetaRight"}
 VK_COMMAND = (0x11, 0x12, 0x5B, 0x5C)   # Ctrl, Alt, Win
 VK_MOUSE = (0x01, 0x02, 0x04)
 VK_PACKET = 0xE7
+VK_ENTER = 0x0D
 TOO_LATE = 3.0                          # с; запізніле натискання могло б потрапити вже в інше вікно
 
 
@@ -166,6 +172,7 @@ class Window(NamedTuple):
     manual: bool        # лише подвійний Shift
     browser: bool
     silent: bool        # не працюємо зовсім
+    chat: bool          # виправляти й перед Enter
 
 
 class Job(NamedTuple):
@@ -241,7 +248,7 @@ class WindowsPlatform(Platform):
             api.GetClassName(hwnd, name, 64)
             exe = self.exe_name(hwnd)
             window = self._window = Window(hwnd, "edit" in name.value.lower(), not exe or exe in MANUAL_ONLY,
-                                           exe in BROWSERS, exe in SILENT)
+                                           exe in BROWSERS, exe in SILENT, exe in CHATS)
         return window
 
     def _password(self, hwnd: int) -> bool:
@@ -299,7 +306,7 @@ class WindowsPlatform(Platform):
             code, press.down, press.time, self.lang_at(hwnd), hwnd,
             shift=bool(api.GetAsyncKeyState(0x10) & 0x8000), caps=self._caps,
             command=any(api.GetAsyncKeyState(vk) & 0x8000 for vk in VK_COMMAND),
-            altgr=bool(api.GetAsyncKeyState(0xA5) & 0x8000)))
+            altgr=bool(api.GetAsyncKeyState(0xA5) & 0x8000), chat=window.chat))
         if action:                      # замінює інший потік, а цю клавішу він натисне сам
             self.injector.submit(Job(action, hwnd, press))
             return True
@@ -335,16 +342,27 @@ class WindowsPlatform(Platform):
             if self.focus() == job.hwnd:
                 self._type(action, job.hwnd, BROWSER if self._look(job.hwnd).browser else USUAL)
                 done = True
+                if trigger.vk == VK_ENTER:
+                    self._again(trigger, job.hwnd)
             else:
                 self._stale = True
         except Interrupted:
             self._stale = True
         finally:
             if not done and not self._touched and trigger.down:
-                self._stale = True      # заміна не почалася: повернути людині хоча б її пробіл
-                send(key_event(trigger.vk, trigger.scan), key_event(trigger.vk, trigger.scan, 2))
+                self._stale = True      # заміна не почалася: повернути людині хоча б її пробіл чи Enter
+                self._again(trigger, job.hwnd)
             for vk, scan in shifts:
                 send(key_event(vk, scan))
+
+    def _again(self, trigger: Held, hwnd: int) -> None:
+        """Натиснути клавішу, яку ми притримали. Enter — лише в те саме вікно: у чужому він міг би щось підтвердити."""
+        if trigger.vk == VK_ENTER and self.focus() != hwnd:
+            return
+        flags = 1 if trigger.extended else 0
+        send(key_event(trigger.vk, trigger.scan, flags))
+        time.sleep(HOLD)
+        send(key_event(trigger.vk, trigger.scan, flags | 2))
 
     @staticmethod
     def _length(hwnd: int) -> int | None:

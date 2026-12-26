@@ -26,6 +26,7 @@ class Press:
     caps: bool = False
     command: bool = False            # затиснуто Ctrl, Alt або Win
     altgr: bool = False              # правий Alt: ним набирають ґ
+    chat: bool = False               # програма, де Enter завершує думку, а не вхід за паролем
 
 
 class DoubleTap:
@@ -86,6 +87,9 @@ class Router:
             return False, None
         if p.code == "Space":
             action = self.engine.space()
+            return action is not None, action
+        if p.code == "Enter" and p.chat and not p.shift:
+            action = self.engine.enter()
             return action is not None, action
         if p.code == "Backspace":
             self.engine.backspace()

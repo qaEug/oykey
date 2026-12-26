@@ -19,7 +19,9 @@ def test_program_has_no_network_and_starts_nothing():
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
             names = [a.name for a in node.names] if isinstance(node, ast.Import) else \
                 [node.module or ""] if isinstance(node, ast.ImportFrom) else []
-            assert not {n.split(".")[0] for n in names} & FORBIDDEN, path
+            # реєстр дозволено лише там, де вмикається автозапуск
+            forbidden = FORBIDDEN - ({"winreg"} if path.name == "autostart.py" else set())
+            assert not {n.split(".")[0] for n in names} & forbidden, path
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
                 assert node.func.id not in {"eval", "exec", "__import__"}, path
 
@@ -78,7 +80,11 @@ def test_never_deletes_text_the_person_did_not_just_type():
                 mine = len(text)
             elif x < 0.98:
                 lang = r.choice(["en", "uk"])
-            elif x < 0.99:
+            elif x < 0.985:
+                press("Enter", chat=True)
+                text.append("\n")
+                mine = len(text)
+            elif x < 0.993:
                 caps = not caps
                 press("CapsLock")
             else:

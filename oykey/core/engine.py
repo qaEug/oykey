@@ -26,6 +26,7 @@ class Engine:
     """Методи викликають ДО того, як клавіша дійшла до програми.
 
     Якщо space() повернув Replace, пробіл уже враховано в ньому: саму клавішу не пропускати.
+    Якщо Replace повернув enter(), платформа натискає Enter сама, коли заміну закінчено.
     """
 
     def __init__(self, decider: Decider, auto: bool = True):
@@ -71,6 +72,16 @@ class Engine:
         self._word.append((key, lang))         # розкладка могла змінитися посеред слова: це нормально
 
     def space(self) -> Replace | None:
+        return self._finish(spaced=True)
+
+    def enter(self) -> Replace | None:
+        """Enter у чаті: виправити останнє слово, перш ніж повідомлення піде. Після Enter усе забуто."""
+        action = self._finish(spaced=False)
+        self.reset()
+        return action
+
+    def _finish(self, spaced: bool) -> Replace | None:
+        """Слово завершено. spaced: пробілом (його додасть заміна) чи клавішею Enter."""
         self._auto_from = None
         if not self._word:
             self.reset()
@@ -93,7 +104,7 @@ class Engine:
             group.insert(0, prev)
         self._auto_from = self._text(word).lower()
         self._last = [(k, verdict.lang) for k, _ in word]
-        return self._replace(group, verdict.lang, spaced=True, typed_space=False)
+        return self._replace(group, verdict.lang, spaced, typed_space=False)
 
     def backspace(self) -> None:
         if self._skip:                         # скільки стерто з такого слова, ми теж не знаємо
