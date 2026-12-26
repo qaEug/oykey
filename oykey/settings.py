@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-DEFAULTS = {"auto": True}
+DEFAULTS = {"auto": True, "greeted": False}     # greeted: вітання вже показано
 
 
 def folder() -> Path:

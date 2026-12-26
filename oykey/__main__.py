@@ -6,7 +6,6 @@ from __future__ import annotations
 import logging
 import os
 import sys
-from logging.handlers import RotatingFileHandler
 
 from . import __version__, settings
 from .app import build_engine
@@ -25,7 +24,7 @@ def tell(text: str) -> None:
         print(text)
     elif sys.platform == "win32":
         from .platforms.winapi import MessageBox
-        MessageBox(None, text, "oykey", 0x40)
+        MessageBox(None, text, "oykey", 0x40 | 0x10000)     # поверх інших вікон
 
 
 tell.console = True
@@ -34,8 +33,11 @@ tell.console = True
 def start() -> int:
     """Запустити програму зі значком біля годинника."""
     try:
-        handler: logging.Handler = RotatingFileHandler(
-            settings.folder() / "oykey.log", maxBytes=200_000, backupCount=1, encoding="utf-8", delay=True)
+        path = settings.folder() / "oykey.log"
+        # не logging.handlers: він тягне за собою мережеві модулі Python
+        if path.exists() and path.stat().st_size > 200_000:
+            path.replace(path.with_suffix(".log.1"))
+        handler: logging.Handler = logging.FileHandler(path, encoding="utf-8", delay=True)
     except OSError:                             # немає куди писати — працюємо без логу
         handler = logging.NullHandler()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", handlers=[handler])
@@ -45,6 +47,7 @@ def start() -> int:
             tell("oykey уже працює: шукайте значок біля годинника.")
             return 1
         platform.setup()
+        greet()
         print(f"oykey {__version__} працює. Значок біля годинника, вихід через його меню.")
         platform.run()
         print("oykey зупинено.")
@@ -52,6 +55,20 @@ def start() -> int:
         tell(str(e))
         return 1
     return 0
+
+
+def greet() -> None:
+    """Перший запуск без консолі: Windows ховає нові значки, і здається, ніби нічого не сталося."""
+    if tell.console or settings.load()["greeted"]:
+        return
+    try:
+        settings.save(greeted=True)
+    except OSError:                             # інакше віконце з'являлося б щоразу
+        return
+    tell("oykey працює. Його значок біля годинника, можливо, схований під стрілкою ^.\n\n"
+         "Пробіл: виправляє слово, набране не в тій розкладці.\n"
+         "Shift двічі: виправляє останнє слово або повертає його назад.\n\n"
+         "Права кнопка на значку: вимкнути, запускати разом із Windows, вийти.")
 
 
 def only_copy() -> bool:
@@ -62,7 +79,7 @@ def only_copy() -> bool:
 
 
 def main(words: list[str]) -> int:
-    if sys.stdout is None:                      # запуск через pythonw, без вікна
+    if sys.stdout is None or getattr(sys, "frozen", False):     # pythonw або oykey.exe: консолі немає
         tell.console = False
         sys.stdout = open(os.devnull, "w", encoding="utf-8")
     elif hasattr(sys.stdout, "reconfigure"):

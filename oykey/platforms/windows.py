@@ -27,6 +27,7 @@ log = logging.getLogger("oykey")        # сюди НІКОЛИ не потра�
 
 MAGIC = 0x4F594B59                      # мітка натискань, які робимо ми: хук їх пропускає
 REPLAY = MAGIC + 1                      # натискання людини, що чекали в черзі
+NAMES = {"en": "англійська", "uk": "українська"}
 LANGIDS = {0x09: "en", 0x22: "uk"}      # основна мова Windows -> наша; для нової мови додати рядок
 WM_KEYDOWN, WM_SYSKEYDOWN, WM_TIMER, WM_QUIT = 0x100, 0x104, 0x113, 0x12
 WM_INPUTLANGCHANGEREQUEST = 0x50
@@ -523,7 +524,9 @@ class WindowsPlatform(Platform):
         layouts = self.engine.decider.layouts
         missing = [x for x in layouts if x not in self.hkls]
         if missing:
-            raise ValueError("У Windows немає розкладки: " + ", ".join(missing))
+            names = ", ".join(NAMES.get(x, x) for x in missing)
+            raise ValueError(f"oykey потрібні дві розкладки, а у Windows бракує такої: {names}. "
+                             "Додайте її в параметрах мови Windows і запустіть oykey ще раз.")
         for lang in layouts:
             layouts[lang] = read_layout(lang, self.hkls[lang])
 

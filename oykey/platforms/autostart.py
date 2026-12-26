@@ -12,7 +12,9 @@ RUN, NAME = r"Software\Microsoft\Windows\CurrentVersion\Run", "oykey"
 
 
 def command() -> str:
-    """pythonw замість python: без вікна консолі."""
+    """Що запускати: сам oykey.exe або start.pyw через pythonw, тобто без вікна консолі."""
+    if getattr(sys, "frozen", False):
+        return f'"{sys.executable}"'
     python = Path(sys.executable)
     quiet = python.with_name("pythonw.exe")
     start = Path(__file__).resolve().parents[2] / "start.pyw"

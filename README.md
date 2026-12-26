@@ -3,13 +3,21 @@
 Fixes words typed in the wrong keyboard layout on Windows: `ghbdsn` → `привіт`, `руддщ` → `hello`.
 English and Ukrainian. [Українською](README.uk.md)
 
-**Beta.** Tested on one laptop with Windows 11: Notepad and Brave.
+**Beta.** Tested on one laptop with Windows 11: Notepad, Brave and Telegram.
 
 ## Run
 
-1. Install [Python](https://www.python.org/downloads/) 3.11 or newer. No other packages are needed.
-2. Download this repository (**Code → Download ZIP**) and unpack it.
-3. Double-click `start.pyw`. An icon appears near the clock: "Ї" for Ukrainian, "Y" for English, two bars when paused.
+1. Download `oykey.exe` from the [latest release](https://github.com/qaEug/oykey/releases/latest). Python is not needed.
+2. Put the file in a folder where it will stay and double-click it.
+3. The file is not signed, so Windows may show "Windows protected your PC": **More info → Run anyway**.
+   You can first compare the file with the SHA-256 in the release notes: `Get-FileHash oykey.exe`.
+4. An icon appears near the clock (or under the **^** arrow): "Ї" for Ukrainian, "Y" for English, two bars when paused.
+
+To remove it: untick **Запускати разом із Windows** (start with Windows) in the icon menu, choose **Вийти** (exit), then
+delete the file and the `%LOCALAPPDATA%\oykey` folder.
+
+From source: install [Python](https://www.python.org/downloads/) 3.11 or newer, download this repository
+(**Code → Download ZIP**) and double-click `start.pyw`. No other packages are needed.
 
 Both layouts, English and Ukrainian, must be added in Windows. The menu is in Ukrainian for now.
 

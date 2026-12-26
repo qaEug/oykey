@@ -11,7 +11,7 @@ from oykey.core.router import Press, Router
 
 ROOT = Path(oykey.__file__).parent
 FORBIDDEN = {"socket", "ssl", "http", "urllib", "ftplib", "smtplib", "asyncio", "subprocess", "requests",
-             "pickle", "winreg", "webbrowser", "xmlrpc"}
+             "logging.handlers", "pickle", "winreg", "webbrowser", "xmlrpc"}
 
 
 def test_program_has_no_network_and_starts_nothing():
@@ -21,7 +21,7 @@ def test_program_has_no_network_and_starts_nothing():
                 [node.module or ""] if isinstance(node, ast.ImportFrom) else []
             # реєстр дозволено лише там, де вмикається автозапуск
             forbidden = FORBIDDEN - ({"winreg"} if path.name == "autostart.py" else set())
-            assert not {n.split(".")[0] for n in names} & forbidden, path
+            assert not ({n.split(".")[0] for n in names} | set(names)) & forbidden, path
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
                 assert node.func.id not in {"eval", "exec", "__import__"}, path
 

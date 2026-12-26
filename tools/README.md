@@ -1,3 +1,4 @@
 - `selftest.py` — перевірка на справжній Windows (`browserlab.py` — її сторінка для браузера)
+- `build_exe.py` — збирає `dist\oykey.exe`
 - `make_icons.py` — малює значки
 - `make_words.py` — оновлює словники

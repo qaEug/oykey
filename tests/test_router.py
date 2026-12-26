@@ -125,11 +125,12 @@ def test_auto_fixes_a_real_sentence():
 def test_settings(tmp_path, monkeypatch):
     from oykey import settings
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    assert settings.load() == {"auto": True}
+    assert settings.load() == {"auto": True, "greeted": False}
     settings.save(auto=False)
-    assert settings.load() == {"auto": False}
+    settings.save(greeted=True)
+    assert settings.load() == {"auto": False, "greeted": True}
     (settings.folder() / "settings.json").write_text("[broken")
-    assert settings.load() == {"auto": True}
+    assert settings.load() == settings.DEFAULTS
 
 
 def test_word_with_altgr_letter_is_left_alone():

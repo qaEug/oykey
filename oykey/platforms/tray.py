@@ -9,12 +9,12 @@ from .. import __version__, settings
 from ..core.layouts import DATA
 from . import autostart
 from . import winapi as api
+from .windows import NAMES
 
 WM_TRAY, WM_DESTROY, WM_CLOSE, WM_TIMER = 0x8010, 0x0002, 0x0010, 0x0113
 WM_RBUTTONUP, WM_LBUTTONUP = 0x0205, 0x0202
 ADD, MODIFY, DELETE = 0, 1, 2
 ID_TOGGLE, ID_EXIT, ID_AUTO, ID_BOOT = 1, 2, 3, 4
-NAMES = {"en": "англійська", "uk": "українська"}
 
 
 class Tray:
